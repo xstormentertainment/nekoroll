@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEKOROLL — Anime, Manga & Entertainment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0C0A12;
+      --surface: #171322;
+      --surface-2: #211B30;
+      --primary: #9B5CFF;
+      --highlight: #D5B6FF;
+      --text: #F4F2F8;
+      --muted: #9A92AC;
+      --border: rgba(155, 92, 255, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Finishing Animations */
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardRiseIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heroGlow {
+      0%, 100% { box-shadow: 0 12px 36px rgba(155, 92, 255, 0.14); }
+      50% { box-shadow: 0 16px 46px rgba(155, 92, 255, 0.28); }
+    }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.85); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* Code-Based Intro Loading Screen */
+    #nekorollLoader {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      overflow: hidden;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #nekorollLoader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #nekorollIntroCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #skipIntroBtn {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e5d8ff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    #skipIntroBtn:hover {
+      background: rgba(155, 92, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    #announcementBar {
+      display: none;
+      background: linear-gradient(90deg, #6d28d9, var(--primary));
+      color: #fff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 10, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; color: #fff; }
+    .brand span { color: var(--primary); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+    .nav-links button {
+      position: relative;
+      background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 4px 0;
+      transition: color 0.2s ease;
+    }
+    .nav-links button::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 999px;
+      transform: scaleX(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-links button.active, .nav-links button:hover { color: var(--highlight); }
+    .nav-links button.active::after, .nav-links button:hover::after { transform: scaleX(1); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      width: 195px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, width 0.25s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(155, 92, 255, 0.2);
+      width: 220px;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #843df7; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-outline {
+      background: rgba(23, 19, 34, 0.85);
+      border: 1px solid var(--border);
+      color: var(--highlight);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px 4px 5px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .user-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .avatar-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--primary);
+    }
+
+    .hero { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+    .hero-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 350px;
+      background: linear-gradient(135deg, #1d1433 0%, #0c0a12 100%);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 36px;
+      background-size: cover;
+      background-position: center;
+      animation: heroGlow 5s ease-in-out infinite;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(12,10,18,0.96) 15%, rgba(12,10,18,0.45) 65%, rgba(12,10,18,0.2) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 640px; }
+    .badge {
+      display: inline-block;
+      background: rgba(155, 92, 255, 0.2);
+      border: 1px solid var(--primary);
+      color: var(--highlight);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .hero-content h1 { font-size: 2.15rem; margin-bottom: 10px; }
+    .hero-content p { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+
+    main { max-width: 1280px; margin: 0 auto; padding: 10px 20px 60px; }
+    .section { margin-top: 36px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 20px;
+    }
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+      cursor: pointer;
+      animation: cardRiseIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 24px rgba(155, 92, 255, 0.16);
+    }
+    .card:active { transform: translateY(-2px) scale(0.99); }
+    .poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+    .news-cover {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+    .card-body { padding: 12px; }
+    .card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .card-meta { font-size: 0.8rem; color: var(--muted); }
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 38px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .profile-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: var(--surface-2);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 1020px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+      animation: modalPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .close-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: #fff;
+      width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-weight: 700;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .close-btn:hover { background: var(--primary); transform: rotate(90deg); }
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+    }
+    .avatar-preview {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: var(--surface-2);
+      margin-top: 10px;
+      display: block;
+    }
+
+    /* Reviews Section */
+    .reviews-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .reviews-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .star-picker {
+      display: inline-flex;
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+    .star-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #6b647d;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .star-btn.active, .star-btn:hover {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+    .star-btn.pop { animation: starPop 0.24s ease; }
+    .review-form {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .review-textarea {
+      width: 100%;
+      min-height: 74px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      font: inherit;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+    }
+    .review-list { display: flex; flex-direction: column; gap: 10px; }
+    .review-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      animation: cardRiseIn 0.25s ease both;
+    }
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .review-author { font-weight: 700; font-size: 0.86rem; color: var(--highlight); }
+    .review-stars { color: #facc15; font-size: 0.85rem; letter-spacing: 1px; }
+    .review-text { font-size: 0.86rem; color: #e2dcf0; line-height: 1.5; }
+
+    /* PIC 2 TEMPLATE */
+    .p2-hero {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 290px;
+      background: linear-gradient(125deg, #271947 0%, #0e0b16 100%);
+      border: 1px solid var(--border);
+      padding: 28px;
+      display: flex;
+      align-items: flex-end;
+      background-size: cover;
+      background-position: center top;
+      margin-bottom: 14px;
+    }
+    .p2-hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(12,10,18,0.95) 0%, rgba(12,10,18,0.72) 50%, rgba(12,10,18,0.25) 100%),
+                  linear-gradient(to top, rgba(12,10,18,0.98) 5%, transparent 55%);
+    }
+    .p2-hero-content { position: relative; z-index: 2; max-width: 560px; }
+    .p2-kicker { font-size: 0.78rem; color: var(--highlight); font-weight: 600; margin-bottom: 4px; }
+    .p2-title { font-size: 2.1rem; font-weight: 700; line-height: 1.12; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 10px; }
+    .p2-synopsis {
+      font-size: 0.85rem; color: #d6d0e3; line-height: 1.5; margin-bottom: 12px;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .p2-stars { color: #facc15; font-size: 0.85rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .p2-hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .p2-season-tabs {
+      display: flex; gap: 24px; border-bottom: 1px solid var(--border); padding: 0 4px; margin-bottom: 10px; overflow-x: auto;
+    }
+    .p2-season-tab {
+      background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.94rem; font-weight: 700; padding: 10px 2px; cursor: pointer; white-space: nowrap;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .p2-season-tab.active { color: #fff; border-bottom-color: var(--primary); }
+    .p2-meta-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 0.78rem; color: var(--muted); padding: 6px 4px 14px;
+    }
+    .p2-ep-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .p2-ep-card {
+      position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 16/10;
+      background: #14101f; border: 1px solid var(--border); cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+    }
+    .p2-ep-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .p2-ep-bg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+    .p2-ep-card:hover .p2-ep-bg { transform: scale(1.04); }
+    .p2-ep-shade {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10, 8, 16, 0.96) 15%, rgba(10, 8, 16, 0.35) 58%, rgba(10, 8, 16, 0.2) 100%);
+    }
+    .p2-ep-play-circle {
+      position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+      width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+      box-shadow: 0 4px 16px rgba(155, 92, 255, 0.55);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .p2-ep-card:hover .p2-ep-play-circle { transform: translate(-50%, -50%) scale(1.1); background: #843df7; }
+    .p2-ep-bottom { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2; }
+    .p2-ep-title { font-weight: 700; font-size: 0.88rem; color: #fff; margin-bottom: 2px; }
+    .p2-ep-desc {
+      font-size: 0.72rem; color: #c7bfd6;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .p2-ep-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--primary); width: 0%; }
+
+    /* PIC 1 TEMPLATE + VIDEO BUFFERING LOADER + FULLSCREEN OVERLAY */
+    .p1-player-wrap {
+      position: relative; background: #000; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .p1-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      padding: 16px 20px 28px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.42) 65%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+    }
+    .p1-player-wrap.show-hud .p1-top-bar,
+    .p1-player-wrap:hover .p1-top-bar {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .p1-top-title-wrap {
+      min-width: 0;
+    }
+    .p1-top-show {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--highlight);
+    }
+    .p1-top-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p1-video-stage {
+      position: relative;
+      background: #000;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .p1-video {
+      width: 100%;
+      max-height: 480px;
+      display: block;
+      background: #000;
+      object-fit: contain;
+    }
+    .p1-buffer-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 8, 16, 0.68);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .p1-buffer-overlay.active { display: flex; }
+    .p1-spinner-ring {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid rgba(213, 182, 255, 0.18);
+      border-top-color: var(--primary);
+      border-right-color: #ec4899;
+      animation: spinRing 0.85s linear infinite;
+      box-shadow: 0 0 22px rgba(155, 92, 255, 0.35);
+    }
+    .p1-spinner-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background: var(--highlight);
+      animation: pulseDot 1.1s ease-in-out infinite;
+    }
+    .p1-buffer-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--highlight);
+      letter-spacing: 0.03em;
+    }
+    .p1-controls-overlay {
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.65) 100%);
+      padding: 10px 16px 14px;
+      z-index: 6;
+    }
+
+    /* Fullscreen Layout on Desktop & Laptop */
+    .p1-player-wrap:fullscreen,
+    .p1-player-wrap:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+    }
+    .p1-player-wrap:fullscreen .p1-video-stage,
+    .p1-player-wrap:-webkit-full-screen .p1-video-stage {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    .p1-player-wrap:fullscreen .p1-video,
+    .p1-player-wrap:-webkit-full-screen .p1-video {
+      width: 100%;
+      height: 100%;
+      max-height: 100vh;
+      object-fit: contain;
+    }
+    .p1-player-wrap:fullscreen .p1-controls-overlay,
+    .p1-player-wrap:-webkit-full-screen .p1-controls-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+    }
+    .p1-player-wrap:fullscreen.show-hud .p1-controls-overlay,
+    .p1-player-wrap:-webkit-full-screen.show-hud .p1-controls-overlay,
+    .p1-player-wrap:fullscreen:hover .p1-controls-overlay,
+    .p1-player-wrap:-webkit-full-screen:hover .p1-controls-overlay {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .p1-player-wrap:fullscreen.hide-cursor,
+    .p1-player-wrap:-webkit-full-screen.hide-cursor {
+      cursor: none;
+    }
+    .p1-player-wrap:fullscreen.hide-cursor *,
+    .p1-player-wrap:-webkit-full-screen.hide-cursor * {
+      cursor: none;
+    }
+
+    .p1-scrubber {
+      width: 100%; accent-color: var(--primary); height: 5px; cursor: pointer; margin-bottom: 10px; display: block;
+    }
+    .p1-ctrl-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .p1-ctrl-left, .p1-ctrl-right { display: flex; align-items: center; gap: 14px; }
+    .p1-icon-btn {
+      background: none; border: none; color: #fff; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; padding: 4px 6px; border-radius: 6px; transition: background 0.15s, color 0.15s;
+    }
+    .p1-icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--highlight); }
+    .p1-time { font-size: 0.84rem; font-weight: 600; color: #e5e0f0; font-variant-numeric: tabular-nums; }
+    .p1-details-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+    .p1-series-link { color: var(--primary); font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-block; margin-bottom: 4px; }
+    .p1-series-link:hover { text-decoration: underline; }
+    .p1-ep-heading { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; }
+    .p1-badges {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;
+    }
+    .p1-age-tag {
+      background: rgba(255, 255, 255, 0.12); color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.72rem;
+    }
+    .p1-next-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; color: #fff; margin-bottom: 10px; }
+    .p1-next-card {
+      display: flex; gap: 12px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; cursor: pointer; transition: border-color 0.2s, transform 0.2s;
+    }
+    .p1-next-card:hover { border-color: var(--primary); transform: translateX(2px); }
+    .p1-next-thumb {
+      width: 132px; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; background: #0b0912; flex-shrink: 0;
+    }
+
+    .ep-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+      background: var(--surface-2); border-radius: 10px; margin-top: 8px; gap: 10px;
+    }
+    .reader-page { width: 100%; border-radius: 8px; margin-top: 10px; display: block; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
+      border: 1px solid var(--primary); color: var(--text); padding: 10px 16px;
+      border-radius: 10px; font-size: 0.84rem; display: none; z-index: 80;
+      animation: toastSlideIn 0.25s ease;
+    }
+    @media (max-width: 740px) {
+      .p1-details-grid { grid-template-columns: 1fr; }
+      .p2-title { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Code-Driven Loading Screen -->
+  <div id="nekorollLoader" aria-label="Loading screen">
+    <canvas id="nekorollIntroCanvas"></canvas>
+    <button type="button" id="skipIntroBtn">Skip</button>
+  </div>
+
+  <div id="announcementBar"></div>
+
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="brand">NEKO<span>ROLL</span></a>
+      <nav class="nav-links">
+        <button class="active" data-tab="all">HOME</button>
+        <button data-tab="anime">ANIME</button>
+        <button data-tab="manga">MANGA</button>
+        <button data-tab="movies">MOVIES</button>
+        <button data-tab="news">NEWS</button>
+        <button data-tab="account" id="accountTabBtn" style="display:none;">MY ACCOUNT</button>
+      </nav>
+      <div class="nav-actions">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search titles or genres..." />
+        <button id="makeAccountBtn" class="btn">Make NekoRoll Account</button>
+        <div id="userChip" class="user-chip" title="Open My Account">
+          <img id="chipAvatar" class="avatar-sm" src="" alt="Avatar">
+          <span id="chipName">User</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="heroSection">
+    <div class="hero-card" id="heroCard">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="badge">NEKOROLL FEATURED</span>
+        <h1 id="heroTitle">Welcome to NEKOROLL</h1>
+        <p id="heroDesc">Create your NekoRoll account with a custom name and gallery avatar, explore anime and manga, and build your watchlist.</p>
+        <div id="heroActions"></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="sec-account" style="display:none;">
+      <div class="profile-box">
+        <img id="profileAvatar" class="avatar-lg" src="" alt="Profile Avatar">
+        <div style="flex:1; min-width:200px;">
+          <span class="badge">OFFLINE NEKOROLL ACCOUNT</span>
+          <h2 id="profileName">Member Name</h2>
+          <p class="card-meta" id="profileStats">0 Saved Anime • Stored locally on this device</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="editAccountBtn">Edit Name / Gallery Avatar</button>
+          <button class="btn btn-outline" id="resetAccountBtn">Reset Account</button>
+        </div>
+      </div>
+      <div class="section-head">
+        <h2>My NekoRoll Watchlist Library</h2>
+        <span class="card-meta" id="watchlistCount">0 Saved</span>
+      </div>
+      <div id="watchlistContainer" class="empty-state">Your watchlist is empty. Watch any anime for more than 3 seconds to auto-save it here.</div>
+    </section>
+
+    <section class="section" id="sec-anime">
+      <div class="section-head">
+        <h2>Anime Catalogue</h2>
+        <span class="card-meta" id="animeCount">0 Published</span>
+      </div>
+      <div id="animeContainer" class="empty-state">No anime published yet.</div>
+    </section>
+
+    <section class="section" id="sec-manga">
+      <div class="section-head">
+        <h2>Manga Library</h2>
+        <span class="card-meta" id="mangaCount">0 Published</span>
+      </div>
+      <div id="mangaContainer" class="empty-state">No manga published yet.</div>
+    </section>
+
+    <section class="section" id="sec-movies">
+      <div class="section-head">
+        <h2>Movies, OVAs & Specials</h2>
+        <span class="card-meta" id="moviesCount">0 Published</span>
+      </div>
+      <div id="moviesContainer" class="empty-state">No movies or specials published yet.</div>
+    </section>
+
+    <section class="section" id="sec-news">
+      <div class="section-head">
+        <h2>Anime & Industry News</h2>
+        <span class="card-meta" id="newsCount">0 Articles</span>
+      </div>
+      <div id="newsContainer" class="empty-state">No news articles published yet.</div>
+    </section>
+  </main>
+
+  <!-- Account Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal" style="max-width:430px;">
+      <div class="modal-top">
+        <h3 id="accountModalTitle">Make NekoRoll Account</h3>
+        <button class="close-btn" id="closeAccountModalBtn">✕</button>
+      </div>
+      <p class="card-meta">Saved offline in your browser—no password or email required.</p>
+      <label style="display:block; margin-top:12px; font-size:0.82rem; color:var(--muted);">Your Display Name *</label>
+      <input type="text" id="accNameInput" class="field" placeholder="Enter your name or nickname..." maxlength="32" />
+      <label style="display:block; margin-top:12px; font-size:0.82rem; color:var(--muted);">Choose Picture from Gallery</label>
+      <input type="file" id="accAvatarFile" class="field" accept="image/*" />
+      <img id="accAvatarPreview" class="avatar-preview" src="" alt="Avatar Preview" style="display:none;" />
+      <button id="saveAccountBtn" class="btn" style="width:100%; margin-top:16px;">Save NekoRoll Account</button>
+      <p id="accMsg" class="card-meta" style="margin-top:10px; color:#f87171;"></p>
+    </div>
+  </div>
+
+  <!-- Detail Modal (Pic 2 + Pic 1) -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-top" id="modalTopBar">
+        <div>
+          <span class="badge" id="mType">ANIME</span>
+          <h2 id="mTitle">Title</h2>
+          <p class="card-meta" id="mSub"></p>
+        </div>
+        <button class="close-btn" id="closeDetailBtn">✕</button>
+      </div>
+      <div id="mBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function runCodeIntroAnimation() {
+      const loader = document.getElementById("nekorollLoader");
+      const canvas = document.getElementById("nekorollIntroCanvas");
+      const skipBtn = document.getElementById("skipIntroBtn");
+      if (!loader || !canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const DURATION_MS = 5600;
+      const startTime = performance.now();
+      let finished = false;
+      let rafId = null;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function drawSparkle(x, y, size, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.quadraticCurveTo(0, 0, size, 0);
+        ctx.quadraticCurveTo(0, 0, 0, size);
+        ctx.quadraticCurveTo(0, 0, -size, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -size);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawNLogo(cx, cy, scale, progress) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const sweepIn = easeOutCubic(clamp01(progress / 0.65));
+        const facetShift = (1 - sweepIn) * 180;
+
+        ctx.save();
+        ctx.translate(-facetShift * 0.4, facetShift * 0.25);
+        ctx.fillStyle = "#12091f";
+        ctx.beginPath();
+        ctx.moveTo(-64, -76);
+        ctx.lineTo(-22, -76);
+        ctx.lineTo(-22, 76);
+        ctx.lineTo(-64, 76);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(facetShift * 0.35, -facetShift * 0.2);
+        ctx.fillStyle = "#7c3aed";
+        ctx.beginPath();
+        ctx.moveTo(-24, -76);
+        ctx.lineTo(14, -76);
+        ctx.lineTo(54, 24);
+        ctx.lineTo(54, 76);
+        ctx.lineTo(16, 76);
+        ctx.lineTo(-24, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-62, -76);
+        ctx.lineTo(-22, -76);
+        ctx.lineTo(24, 18);
+        ctx.lineTo(24, -76);
+        ctx.lineTo(62, -76);
+        ctx.lineTo(62, 76);
+        ctx.lineTo(22, 76);
+        ctx.lineTo(-24, -18);
+        ctx.lineTo(-24, 76);
+        ctx.lineTo(-62, 76);
+        ctx.closePath();
+        ctx.fill();
+
+        const arcProgress = easeOutCubic(clamp01((progress - 0.12) / 0.58));
+        ctx.save();
+        ctx.lineCap = "round";
+
+        const grad = ctx.createLinearGradient(-115, 45, 115, -45);
+        grad.addColorStop(0, "#7c3aed");
+        grad.addColorStop(0.55, "#c026d3");
+        grad.addColorStop(1, "#ff2e93");
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 96, 36, -0.34, Math.PI * 0.88, Math.PI * (0.88 + 1.38 * arcProgress), false);
+        ctx.stroke();
+
+        if (arcProgress > 0.45) {
+          ctx.strokeStyle = "#ff77ba";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 99, 38, -0.34, Math.PI * 1.62, Math.PI * (1.62 + 0.62 * clamp01((arcProgress - 0.45) / 0.55)), false);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const sparkAlpha = clamp01((progress - 0.45) / 0.25);
+        drawSparkle(-44, -92, 11, sparkAlpha);
+        drawSparkle(78, 34, 9, sparkAlpha);
+        drawSparkle(84, 54, 5.5, sparkAlpha * 0.85);
+
+        ctx.restore();
+      }
+
+      function finishIntro() {
+        if (finished) return;
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        loader.classList.add("fade-out");
+        setTimeout(() => loader.remove(), 600);
+      }
+
+      function renderFrame(now) {
+        if (finished) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const elapsed = now - startTime;
+        const t = clamp01(elapsed / DURATION_MS);
+
+        const bgPullBack = easeInOutCubic(clamp01(t / 0.55));
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, w, h);
+
+        const geoFade = 1 - easeInOutCubic(clamp01((t - 0.28) / 0.34));
+        if (geoFade > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = geoFade;
+          const baseDim = Math.max(w, h);
+          const sweepX = (0.5 - t) * baseDim * 0.9;
+
+          ctx.fillStyle = "#f5f3ff";
+          ctx.beginPath();
+          ctx.moveTo(-baseDim * 0.2 + sweepX, 0);
+          ctx.lineTo(baseDim * 0.95 + sweepX, 0);
+          ctx.lineTo(baseDim * 0.35 + sweepX, h);
+          ctx.lineTo(-baseDim * 0.4 + sweepX, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#8b5cf6";
+          ctx.beginPath();
+          ctx.moveTo(w * 0.15 + sweepX * 0.8, 0);
+          ctx.lineTo(w * 0.34 + sweepX * 0.8, 0);
+          ctx.lineTo(w * 0.62 + sweepX * 0.8, h);
+          ctx.lineTo(w * 0.42 + sweepX * 0.8, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#ec4899";
+          ctx.lineWidth = Math.max(24, baseDim * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(-baseDim * 0.1, h * (0.78 - t * 0.25));
+          ctx.quadraticCurveTo(w * 0.5, h * (0.35 + t * 0.15), w * 1.15, h * (0.55 - t * 0.2));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const minSide = Math.min(w, h);
+        const baseScale = Math.max(0.85, minSide / 320);
+        const zoomFactor = 3.2 - 2.2 * easeInOutCubic(clamp01(t / 0.58));
+        const endFade = 1 - easeInOutCubic(clamp01((t - 0.76) / 0.24));
+
+        ctx.save();
+        ctx.globalAlpha = clamp01(endFade + bgPullBack * 0.0) * endFade;
+        drawNLogo(w / 2, h / 2, baseScale * zoomFactor, t);
+        ctx.restore();
+
+        if (elapsed < DURATION_MS) {
+          rafId = requestAnimationFrame(renderFrame);
+        } else {
+          finishIntro();
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      if (skipBtn) skipBtn.addEventListener("click", finishIntro);
+      rafId = requestAnimationFrame(renderFrame);
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import { getFirestore, collection, doc, query, where, onSnapshot, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyAA13O1bFxMwIpWPWqeGLH_uzLgLbKoc",
+      authDomain: "nekoroll-ffcc7.firebaseapp.com",
+      databaseURL: "https://nekoroll-ffcc7-default-rtdb.firebaseio.com",
+      projectId: "nekoroll-ffcc7",
+      storageBucket: "nekoroll-ffcc7.firebasestorage.app",
+      messagingSenderId: "150422683772",
+      appId: "1:150422683772:web:358751226db271481049f9",
+      measurementId: "G-52BX6HSF8V"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
+    const db = getFirestore(app);
+
+    const STORAGE_KEY_USER = "nekoroll_offline_user_v1";
+    const STORAGE_KEY_WL = "nekoroll_offline_watchlist_v1";
+    const STORAGE_KEY_RECENT = "nekoroll_recent_episodes_v1";
+    const AUTO_SAVE_DELAY_MS = 3000;
+
+    let offlineUser = null;
+    let watchlist = [];
+    let recentEpisodes = {};
+    let searchTerm = "";
+    let watchTimerId = null;
+    let hudHideTimerId = null;
+    let state = { anime: [], manga: [], movies: [], news: [], reviews: [] };
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderPlayerTopBarHtml(kicker, title) {
+      return `
+        <div class="p1-top-bar">
+          <div class="p1-top-title-wrap">
+            <div class="p1-top-show">${esc(kicker)}</div>
+            <div class="p1-top-title">${esc(title)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setupPlayerHoverHud(container, vid) {
+      if (!container) return;
+      if (hudHideTimerId) {
+        clearTimeout(hudHideTimerId);
+        hudHideTimerId = null;
+      }
+
+      const isFullscreen = () =>
+        document.fullscreenElement === container || document.webkitFullscreenElement === container;
+
+      const bumpHud = () => {
+        container.classList.add("show-hud");
+        container.classList.remove("hide-cursor");
+        if (hudHideTimerId) clearTimeout(hudHideTimerId);
+        hudHideTimerId = setTimeout(() => {
+          if (vid && !vid.paused) {
+            container.classList.remove("show-hud");
+            if (isFullscreen()) container.classList.add("hide-cursor");
+          }
+        }, 2400);
+      };
+
+      container.addEventListener("mousemove", bumpHud);
+      container.addEventListener("pointermove", bumpHud);
+      container.addEventListener("mouseleave", () => {
+        if (!isFullscreen() && vid && !vid.paused) {
+          container.classList.remove("show-hud");
+        }
+      });
+      if (vid) {
+        vid.addEventListener("pause", () => {
+          if (hudHideTimerId) clearTimeout(hudHideTimerId);
+          container.classList.add("show-hud");
+          container.classList.remove("hide-cursor");
+        });
+        vid.addEventListener("play", bumpHud);
+      }
+
+      const onFsChange = () => {
+        if (!document.body.contains(container)) {
+          document.removeEventListener("fullscreenchange", onFsChange);
+          document.removeEventListener("webkitfullscreenchange", onFsChange);
+          return;
+        }
+        bumpHud();
+      };
+      document.addEventListener("fullscreenchange", onFsChange);
+      document.addEventListener("webkitfullscreenchange", onFsChange);
+      bumpHud();
+    }
+
+    function renderBufferLoaderHtml(label = "Preparing video...") {
+      return `
+        <div class="p1-buffer-overlay active" id="nekorollBufferOverlay">
+          <div class="p1-spinner-ring">
+            <div class="p1-spinner-core"></div>
+          </div>
+          <div class="p1-buffer-text" id="nekorollBufferText">${esc(label)}</div>
+        </div>
+      `;
+    }
+
+    function attachVideoBufferingListeners(vid) {
+      if (!vid) return;
+      const overlay = document.getElementById("nekorollBufferOverlay");
+      const textEl = document.getElementById("nekorollBufferText");
+      if (!overlay) return;
+
+      const showBuffer = (msg) => {
+        if (textEl) textEl.textContent = msg;
+        overlay.classList.add("active");
+      };
+      const hideBuffer = () => {
+        overlay.classList.remove("active");
+      };
+
+      vid.addEventListener("loadstart", () => showBuffer("Loading..."));
+      vid.addEventListener("waiting", () => showBuffer("Hold on... "));
+      vid.addEventListener("seeking", () => showBuffer("Loading frames... "));
+      vid.addEventListener("stalled", () => showBuffer("Connection stalled... waiting for video"));
+      vid.addEventListener("canplay", hideBuffer);
+      vid.addEventListener("canplaythrough", hideBuffer);
+      vid.addEventListener("playing", hideBuffer);
+      vid.addEventListener("error", () => showBuffer("Unable to load video stream"));
+    }
+
+    function renderStarText(rating) {
+      const r = Math.max(1, Math.min(5, Number(rating) || 5));
+      return "★".repeat(r) + "☆".repeat(5 - r);
+    }
+
+    function getTargetReviews(targetType, targetId) {
+      return state.reviews
+        .filter(rv => rv.targetType === targetType && rv.targetId === targetId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function getAverageRatingSummary(targetType, targetId) {
+      const list = getTargetReviews(targetType, targetId);
+      if (!list.length) return { avg: null, count: 0, starsText: "☆☆☆☆☆" };
+      const sum = list.reduce((acc, item) => acc + (Number(item.rating) || 0), 0);
+      const avg = (sum / list.length).toFixed(1);
+      const rounded = Math.round(Number(avg));
+      return { avg, count: list.length, starsText: renderStarText(rounded) };
+    }
+
+    function mountReviewsSection(containerEl, targetType, targetId, labelText) {
+      let selectedRating = 5;
+
+      function paint() {
+        const list = getTargetReviews(targetType, targetId);
+        const summary = getAverageRatingSummary(targetType, targetId);
+        const defaultName = offlineUser?.name || "";
+
+        containerEl.innerHTML = `
+          <div class="reviews-box">
+            <div class="reviews-head">
+              <div>
+                <h3>Reviews & Star Ratings</h3>
+                <p class="card-meta">${summary.count ? `${summary.starsText} ${summary.avg}/5 (${summary.count} ${summary.count === 1 ? "review" : "reviews"})` : `No reviews yet for ${esc(labelText)}. Be the first to rate!`}</p>
+              </div>
+            </div>
+
+            <div class="review-form">
+              <div style="font-size:0.82rem; color:var(--muted);">Your Star Rating</div>
+              <div class="star-picker" id="starPicker-${targetType}-${targetId}">
+                ${[1, 2, 3, 4, 5].map(n => `
+                  <button type="button" class="star-btn ${n <= selectedRating ? "active" : ""}" data-star="${n}" aria-label="${n} stars">★</button>
+                `).join("")}
+              </div>
+              <input type="text" id="revAuthor-${targetType}-${targetId}" class="field" style="margin-top:0; margin-bottom:8px;" placeholder="Your name (optional if account set)..." value="${esc(defaultName)}" maxlength="32" />
+              <textarea id="revText-${targetType}-${targetId}" class="review-textarea" placeholder="Write your review for this ${esc(labelText)}..."></textarea>
+              <button type="button" class="btn btn-sm" id="revSubmit-${targetType}-${targetId}">Post Review</button>
+            </div>
+
+            <div class="review-list" id="revList-${targetType}-${targetId}">
+              ${list.length ? list.map(rv => `
+                <div class="review-card">
+                  <div class="review-top">
+                    <span class="review-author">${esc(rv.authorName || "NekoRoll Fan")}</span>
+                    <span class="review-stars">${renderStarText(rv.rating)} (${rv.rating}/5)</span>
+                  </div>
+                  <div class="review-text">${esc(rv.comment)}</div>
+                  <div class="card-meta" style="margin-top:4px; font-size:0.72rem;">${rv.createdAt ? new Date(rv.createdAt).toLocaleDateString() : ""}</div>
+                </div>
+              `).join("") : `<div class="empty-state" style="padding:20px;">No reviews yet. Leave a star rating and review above!</div>`}
+            </div>
+          </div>
+        `;
+
+        containerEl.querySelectorAll(".star-btn").forEach(btn => {
+          btn.onclick = () => {
+            selectedRating = Number(btn.dataset.star);
+            containerEl.querySelectorAll(".star-btn").forEach(b => {
+              const val = Number(b.dataset.star);
+              b.classList.toggle("active", val <= selectedRating);
+              b.classList.remove("pop");
+              void b.offsetWidth;
+              if (val === selectedRating) b.classList.add("pop");
+            });
+          };
+        });
+
+        document.getElementById(`revSubmit-${targetType}-${targetId}`).onclick = async () => {
+          const authorInput = document.getElementById(`revAuthor-${targetType}-${targetId}`);
+          const commentInput = document.getElementById(`revText-${targetType}-${targetId}`);
+          const authorName = (authorInput.value || offlineUser?.name || "NekoRoll Fan").trim();
+          const comment = commentInput.value.trim();
+
+          if (!comment) {
+            showToast("Please write a review before posting.");
+            return;
+          }
+
+          try {
+            await addDoc(collection(db, "reviews"), {
+              targetType,
+              targetId,
+              authorName,
+              rating: selectedRating,
+              comment,
+              createdAt: Date.now()
+            });
+            commentInput.value = "";
+            showToast("Review posted!");
+          } catch (err) {
+            showToast("Could not post review: " + err.message);
+          }
+        };
+      }
+
+      paint();
+      return paint;
+    }
+
+    function loadLocal() {
+      try {
+        offlineUser = JSON.parse(localStorage.getItem(STORAGE_KEY_USER) || "null");
+        watchlist = JSON.parse(localStorage.getItem(STORAGE_KEY_WL) || "[]");
+        recentEpisodes = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENT) || "{}");
+      } catch (_) {
+        offlineUser = null; watchlist = []; recentEpisodes = {};
+      }
+    }
+    function saveUser() { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(offlineUser)); }
+    function saveWatchlist() { localStorage.setItem(STORAGE_KEY_WL, JSON.stringify(watchlist)); }
+    function saveRecent() { localStorage.setItem(STORAGE_KEY_RECENT, JSON.stringify(recentEpisodes)); }
+
+    function clearWatchTimer() {
+      if (watchTimerId) { clearTimeout(watchTimerId); watchTimerId = null; }
+    }
+
+    function addAnimeToWatchlist(animeItem, { autoSaved = false } = {}) {
+      if (watchlist.some(w => w.animeId === animeItem.id)) return;
+      watchlist.unshift({
+        animeId: animeItem.id,
+        title: animeItem.englishTitle,
+        posterUrl: animeItem.posterUrl || animeItem.bannerUrl || "",
+        addedAt: Date.now(),
+        autoSaved
+      });
+      saveWatchlist();
+      renderAccountUI();
+      showToast(autoSaved ? "Auto-saved to your Watchlist" : "Added to Watchlist");
+    }
+
+    function removeAnimeFromWatchlist(animeId) {
+      watchlist = watchlist.filter(w => w.animeId !== animeId);
+      saveWatchlist();
+      renderAccountUI();
+    }
+
+    function saveEpisodeProgress(animeId, epId, currentTime, duration) {
+      recentEpisodes[animeId] = { epId, currentTime, duration, updatedAt: Date.now() };
+      saveRecent();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2800);
+    }
+
+    function renderAccountUI() {
+      const chip = document.getElementById("userChip");
+      const makeBtn = document.getElementById("makeAccountBtn");
+      const accountTab = document.getElementById("accountTabBtn");
+
+      if (offlineUser) {
+        chip.style.display = "flex";
+        makeBtn.style.display = "none";
+        accountTab.style.display = "inline-block";
+        document.getElementById("chipName").textContent = offlineUser.name;
+        document.getElementById("chipAvatar").src = offlineUser.avatar || "";
+        document.getElementById("profileName").textContent = offlineUser.name;
+        document.getElementById("profileAvatar").src = offlineUser.avatar || "";
+        document.getElementById("profileStats").textContent = `${watchlist.length} Saved Anime • Stored locally on this device`;
+        document.getElementById("watchlistCount").textContent = `${watchlist.length} Saved`;
+
+        const wlEl = document.getElementById("watchlistContainer");
+        if (!watchlist.length) {
+          wlEl.className = "empty-state";
+          wlEl.textContent = "Your watchlist is empty. Watch any anime for more than 3 seconds to auto-save it here.";
+        } else {
+          wlEl.className = "grid";
+          wlEl.innerHTML = watchlist.map((w, i) => `
+            <div class="card" style="animation-delay:${Math.min(i * 45, 300)}ms;" data-kind="anime" data-id="${w.animeId}">
+              <img class="poster" src="${esc(w.posterUrl)}" alt="" onerror="this.style.display='none'">
+              <div class="card-body">
+                <div class="card-title">${esc(w.title)}</div>
+                <div class="card-meta">${w.autoSaved ? "Auto-saved" : "Manually saved"}</div>
+              </div>
+            </div>
+          `).join("");
+          wlEl.querySelectorAll(".card").forEach(card => {
+            card.onclick = () => {
+              const item = state.anime.find(x => x.id === card.dataset.id);
+              if (item) openItemModal("anime", item);
+            };
+          });
+        }
+      } else {
+        chip.style.display = "none";
+        makeBtn.style.display = "inline-flex";
+        accountTab.style.display = "none";
+      }
+    }
+
+    function openAccountModal(isEdit = false) {
+      document.getElementById("accountModalTitle").textContent = isEdit ? "Edit NekoRoll Account" : "Make NekoRoll Account";
+      document.getElementById("accNameInput").value = offlineUser?.name || "";
+      document.getElementById("accAvatarPreview").style.display = offlineUser?.avatar ? "block" : "none";
+      document.getElementById("accAvatarPreview").src = offlineUser?.avatar || "";
+      document.getElementById("accMsg").textContent = "";
+      document.getElementById("accountModal").classList.add("open");
+    }
+
+    document.getElementById("makeAccountBtn").onclick = () => openAccountModal(false);
+    document.getElementById("editAccountBtn").onclick = () => openAccountModal(true);
+    document.getElementById("closeAccountModalBtn").onclick = () => document.getElementById("accountModal").classList.remove("open");
+    document.getElementById("userChip").onclick = () => {
+      document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
+      document.getElementById("accountTabBtn").classList.add("active");
+      ["anime","manga","movies","news","account"].forEach(s => {
+        document.getElementById("sec-" + s).style.display = s === "account" ? "block" : "none";
+      });
+    };
+
+    document.getElementById("accAvatarFile").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("accAvatarPreview").src = reader.result;
+        document.getElementById("accAvatarPreview").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("saveAccountBtn").onclick = () => {
+      const name = document.getElementById("accNameInput").value.trim();
+      if (!name) {
+        document.getElementById("accMsg").textContent = "Please enter a display name.";
+        return;
+      }
+      const avatar = document.getElementById("accAvatarPreview").src || "";
+      offlineUser = { name, avatar, createdAt: Date.now() };
+      saveUser();
+      renderAccountUI();
+      document.getElementById("accountModal").classList.remove("open");
+      showToast("NekoRoll Account saved!");
+    };
+
+    document.getElementById("resetAccountBtn").onclick = () => {
+      if (!confirm("Reset your offline account and clear watchlist?")) return;
+      offlineUser = null;
+      watchlist = [];
+      recentEpisodes = {};
+      localStorage.removeItem(STORAGE_KEY_USER);
+      localStorage.removeItem(STORAGE_KEY_WL);
+      localStorage.removeItem(STORAGE_KEY_RECENT);
+      renderAccountUI();
+      showToast("Account reset.");
+    };
+
+    let activeReviewRefresh = null;
+
+    // Real-time data
+    onSnapshot(query(collection(db, "anime"), where("publicationStatus", "==", "published")), (snap) => {
+      state.anime = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    onSnapshot(query(collection(db, "manga"), where("publicationStatus", "==", "published")), (snap) => {
+      state.manga = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    onSnapshot(query(collection(db, "movies"), where("publicationStatus", "==", "published")), (snap) => {
+      state.movies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    onSnapshot(query(collection(db, "news"), where("publicationStatus", "==", "published")), (snap) => {
+      state.news = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    });
+    onSnapshot(collection(db, "reviews"), (snap) => {
+      state.reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (typeof activeReviewRefresh === "function") activeReviewRefresh();
+    });
+    onSnapshot(collection(db, "announcements"), (snap) => {
+      const active = snap.docs.map(d => d.data()).find(a => a.active);
+      const bar = document.getElementById("announcementBar");
+      if (active) {
+        bar.style.display = "block";
+        bar.textContent = `${active.title}: ${active.message}`;
+      } else bar.style.display = "none";
+    });
+    onSnapshot(doc(db, "homepage", "config"), (snap) => {
+      if (!snap.exists()) return;
+      const cfg = snap.data();
+      if (cfg.heroTitle) document.getElementById("heroTitle").textContent = cfg.heroTitle;
+      if (cfg.heroDescription) document.getElementById("heroDesc").textContent = cfg.heroDescription;
+      if (cfg.heroBannerUrl) {
+        document.getElementById("heroCard").style.backgroundImage = `url('${cfg.heroBannerUrl}')`;
+      }
+    });
+
+    function filterItems(list) {
+      if (!searchTerm) return list;
+      return list.filter(item => {
+        const t = (item.englishTitle || item.title || "").toLowerCase();
+        const g = (item.genres || "").toLowerCase();
+        return t.includes(searchTerm) || g.includes(searchTerm);
+      });
+    }
+
+    function renderAll() {
+      const animeList = filterItems(state.anime);
+      document.getElementById("animeCount").textContent = `${animeList.length} Published`;
+      const animeEl = document.getElementById("animeContainer");
+      if (!animeList.length) {
+        animeEl.className = "empty-state";
+        animeEl.textContent = "No anime published yet.";
+      } else {
+        animeEl.className = "grid";
+        animeEl.innerHTML = animeList.map((a, i) => {
+          const rSum = getAverageRatingSummary("anime", a.id);
+          return `
+            <div class="card" style="animation-delay:${Math.min(i * 45, 300)}ms;" data-kind="anime" data-id="${a.id}">
+              <img class="poster" src="${esc(a.posterUrl || '')}" alt="${esc(a.englishTitle)}" onerror="this.style.display='none'">
+              <div class="card-body">
+                <div class="card-title">${esc(a.englishTitle)}</div>
+                <div class="card-meta">${esc(a.format || 'TV')} • ${esc(a.status || 'Ongoing')}</div>
+                ${rSum.count ? `<div class="card-meta" style="color:#facc15; margin-top:3px;">★ ${rSum.avg} (${rSum.count})</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const mangaList = filterItems(state.manga);
+      document.getElementById("mangaCount").textContent = `${mangaList.length} Published`;
+      const mangaEl = document.getElementById("mangaContainer");
+      if (!mangaList.length) {
+        mangaEl.className = "empty-state";
+        mangaEl.textContent = "No manga published yet.";
+      } else {
+        mangaEl.className = "grid";
+        mangaEl.innerHTML = mangaList.map((m, i) => {
+          const rSum = getAverageRatingSummary("manga", m.id);
+          return `
+            <div class="card" style="animation-delay:${Math.min(i * 45, 300)}ms;" data-kind="manga" data-id="${m.id}">
+              <img class="poster" src="${esc(m.coverUrl || '')}" alt="${esc(m.englishTitle)}" onerror="this.style.display='none'">
+              <div class="card-body">
+                <div class="card-title">${esc(m.englishTitle)}</div>
+                <div class="card-meta">${esc(m.author || 'Manga')} • ${esc(m.status || 'Ongoing')}</div>
+                ${rSum.count ? `<div class="card-meta" style="color:#facc15; margin-top:3px;">★ ${rSum.avg} (${rSum.count})</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const movieList = filterItems(state.movies);
+      document.getElementById("moviesCount").textContent = `${movieList.length} Published`;
+      const movieEl = document.getElementById("moviesContainer");
+      if (!movieList.length) {
+        movieEl.className = "empty-state";
+        movieEl.textContent = "No movies or specials published yet.";
+      } else {
+        movieEl.className = "grid";
+        movieEl.innerHTML = movieList.map((mv, i) => {
+          const rSum = getAverageRatingSummary("movie", mv.id);
+          return `
+            <div class="card" style="animation-delay:${Math.min(i * 45, 300)}ms;" data-kind="movies" data-id="${mv.id}">
+              <img class="poster" src="${esc(mv.posterUrl || '')}" alt="${esc(mv.title)}" onerror="this.style.display='none'">
+              <div class="card-body">
+                <div class="card-title">${esc(mv.title)}</div>
+                <div class="card-meta">${esc(mv.duration || 'Movie')}</div>
+                ${rSum.count ? `<div class="card-meta" style="color:#facc15; margin-top:3px;">★ ${rSum.avg} (${rSum.count})</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const newsList = filterItems(state.news);
+      document.getElementById("newsCount").textContent = `${newsList.length} Articles`;
+      const newsEl = document.getElementById("newsContainer");
+      if (!newsList.length) {
+        newsEl.className = "empty-state";
+        newsEl.textContent = "No news articles published yet.";
+      } else {
+        newsEl.className = "news-grid";
+        newsEl.innerHTML = newsList.map((n, i) => `
+          <div class="card" style="animation-delay:${Math.min(i * 45, 300)}ms;" data-kind="news" data-id="${n.id}">
+            ${n.coverUrl ? `<img class="news-cover" src="${esc(n.coverUrl)}" alt="">` : ""}
+            <div class="card-body">
+              <span class="badge">${esc(n.category || 'News')}</span>
+              <div class="card-title">${esc(n.title)}</div>
+              <div class="card-meta">${esc(n.summary || '')}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.querySelectorAll(".card[data-kind]").forEach(card => {
+        card.onclick = () => {
+          const item = state[card.dataset.kind].find(x => x.id === card.dataset.id);
+          if (item) openItemModal(card.dataset.kind, item);
+        };
+      });
+    }
+
+    // ========== PIC 1: VIDEO PLAYER ==========
+    function renderPic1VideoPlayer(animeItem, episodes, currentEp, bodyEl) {
+      const epIndex = episodes.findIndex(e => e.id === currentEp.id);
+      const nextEp = epIndex >= 0 && epIndex + 1 < episodes.length ? episodes[epIndex + 1] : null;
+      const thumbSrc = currentEp.thumbnailUrl || animeItem.bannerUrl || animeItem.posterUrl || "";
+      const isSaved = watchlist.some(w => w.animeId === animeItem.id);
+      const recentInfo = recentEpisodes[animeItem.id];
+      const resumeSec = recentInfo && recentInfo.epId === currentEp.id ? recentInfo.currentTime : 0;
+      const epFullTitle = `E${currentEp.episodeNumber} – ${currentEp.title}`;
+
+      document.getElementById("modalTopBar").style.display = "flex";
+      document.getElementById("mType").textContent = `SEASON ${currentEp.seasonNumber || 1} • EPISODE ${currentEp.episodeNumber}`;
+      document.getElementById("mTitle").textContent = animeItem.englishTitle;
+      document.getElementById("mSub").textContent = [animeItem.japaneseTitle, animeItem.studio, animeItem.genres].filter(Boolean).join(" • ");
+
+      bodyEl.innerHTML = `
+        <div class="p1-player-wrap" id="p1PlayerContainer">
+          ${renderPlayerTopBarHtml(animeItem.englishTitle, epFullTitle)}
+          ${currentEp.playbackUrl ? `
+            <div class="p1-video-stage">
+              <video id="nekorollVideoEl" class="p1-video" src="${esc(currentEp.playbackUrl)}" poster="${esc(thumbSrc)}" autoplay playsinline></video>
+              ${renderBufferLoaderHtml("Preparing episode...")}
+            </div>
+            <div class="p1-controls-overlay">
+              <input type="range" id="p1SeekBar" class="p1-scrubber" min="0" max="100" value="0" step="0.1" />
+              <div class="p1-ctrl-row">
+                <div class="p1-ctrl-left">
+                  <button type="button" class="p1-icon-btn" id="p1RewindBtn" title="Rewind 10s">↺ 10</button>
+                  <button type="button" class="p1-icon-btn" id="p1PlayPauseBtn" title="Play / Pause">❚❚</button>
+                  <button type="button" class="p1-icon-btn" id="p1ForwardBtn" title="Forward 10s">10 ↻</button>
+                  <button type="button" class="p1-icon-btn" id="p1MuteBtn" title="Mute / Unmute">🔊</button>
+                  <span class="p1-time" id="p1TimeDisplay">00:00 / -00:00</span>
+                </div>
+                <div class="p1-ctrl-right">
+                  <button type="button" class="btn btn-sm btn-outline" id="p1BackSeasonsBtn">← All Seasons & Episodes</button>
+                  <button type="button" class="p1-icon-btn" id="p1SpeedBtn" title="Playback Speed">1x</button>
+                  <button type="button" class="p1-icon-btn" id="p1FullscreenBtn" title="Fullscreen">⛶</button>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div style="padding:56px 20px; text-align:center; color:var(--muted);">
+              <p style="margin-bottom:12px;">No MP4 video file uploaded for this episode yet.</p>
+              <button type="button" class="btn btn-outline" id="p1BackSeasonsBtn">← Back to Seasons & Episodes</button>
+            </div>
+          `}
+        </div>
+
+        <div class="p1-details-grid">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div>
+                <span class="p1-series-link" id="p1SeriesTitleBtn">${esc(animeItem.englishTitle)}</span>
+                <h3 class="p1-ep-heading">E${currentEp.episodeNumber} – ${esc(currentEp.title)}</h3>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="p1WatchlistBtn">${isSaved ? "🔖 Saved" : "🔖 Save"}</button>
+            </div>
+            <div class="p1-badges">
+              <span class="p1-age-tag">16+</span>
+              <span>• ${esc(currentEp.audioLabel || "Sub | Dub")}</span>
+              ${animeItem.format ? `<span>• ${esc(animeItem.format)}</span>` : ""}
+              ${animeItem.status ? `<span>• ${esc(animeItem.status)}</span>` : ""}
+              ${animeItem.studio ? `<span>• Studio: ${esc(animeItem.studio)}</span>` : ""}
+              ${animeItem.genres ? `<span>• ${esc(animeItem.genres)}</span>` : ""}
+            </div>
+            <p style="color:#d6d0e3; font-size:0.88rem; line-height:1.55; margin-bottom:10px;">
+              ${esc(currentEp.description || animeItem.synopsis || "")}
+            </p>
+            <p class="card-meta" style="color:var(--highlight);" id="p1RecentStatus">
+              ${offlineUser ? (isSaved ? "In your NekoRoll Watchlist Library" : "Watching... auto-saves to Watchlist in 3s") : "Make a NekoRoll Account to auto-save watched anime"}
+            </p>
+          </div>
+
+          <div>
+            <div class="p1-next-label">NEXT EPISODE</div>
+            ${nextEp ? `
+              <div class="p1-next-card" id="p1NextEpCard">
+                <img class="p1-next-thumb" src="${esc(nextEp.thumbnailUrl || animeItem.posterUrl || animeItem.bannerUrl || '')}" alt="">
+                <div>
+                  <div style="font-weight:700; font-size:0.88rem; margin-bottom:4px;">E${nextEp.episodeNumber} – ${esc(nextEp.title)}</div>
+                  <div class="card-meta">${esc(nextEp.audioLabel || "Sub | Dub")}</div>
+                </div>
+              </div>
+            ` : `
+              <div class="ep-item">
+                <span class="card-meta">You are watching the latest episode of ${esc(animeItem.englishTitle)}.</span>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div id="epReviewsMount"></div>
+      `;
+
+      activeReviewRefresh = mountReviewsSection(
+        document.getElementById("epReviewsMount"),
+        "episode",
+        currentEp.id,
+        `Episode ${currentEp.episodeNumber}`
+      );
+
+      document.getElementById("p1BackSeasonsBtn").onclick = () => {
+        renderPic2AnimeTemplate(animeItem, episodes, bodyEl, currentEp.seasonNumber || 1);
+      };
+      document.getElementById("p1SeriesTitleBtn").onclick = () => {
+        renderPic2AnimeTemplate(animeItem, episodes, bodyEl, currentEp.seasonNumber || 1);
+      };
+
+      document.getElementById("p1WatchlistBtn").onclick = () => {
+        if (!offlineUser) {
+          clearWatchTimer();
+          document.getElementById("detailModal").classList.remove("open");
+          return openAccountModal(false);
+        }
+        const currentlySaved = watchlist.some(w => w.animeId === animeItem.id);
+        if (currentlySaved) {
+          removeAnimeFromWatchlist(animeItem.id);
+          document.getElementById("p1WatchlistBtn").textContent = "🔖 Save";
+          document.getElementById("p1RecentStatus").textContent = "Removed from Watchlist.";
+        } else {
+          addAnimeToWatchlist(animeItem, { autoSaved: false });
+          document.getElementById("p1WatchlistBtn").textContent = "🔖 Saved";
+          document.getElementById("p1RecentStatus").textContent = "Saved in your NekoRoll Watchlist Library.";
+        }
+      };
+
+      if (nextEp) {
+        document.getElementById("p1NextEpCard").onclick = () => {
+          renderPic1VideoPlayer(animeItem, episodes, nextEp, bodyEl);
+        };
+      }
+
+      const playerContainer = document.getElementById("p1PlayerContainer");
+      const vid = document.getElementById("nekorollVideoEl");
+      setupPlayerHoverHud(playerContainer, vid);
+
+      if (vid) {
+        attachVideoBufferingListeners(vid);
+        const seekBar = document.getElementById("p1SeekBar");
+        const timeDisplay = document.getElementById("p1TimeDisplay");
+        const playPauseBtn = document.getElementById("p1PlayPauseBtn");
+        const muteBtn = document.getElementById("p1MuteBtn");
+        const speedBtn = document.getElementById("p1SpeedBtn");
+        const rates = [1, 1.25, 1.5, 2];
+        let rateIdx = 0;
+
+        vid.addEventListener("loadedmetadata", () => {
+          if (resumeSec > 2 && resumeSec < vid.duration - 5) {
+            vid.currentTime = resumeSec;
+          }
+          timeDisplay.textContent = `${formatTime(vid.currentTime)} / -${formatTime(Math.max(0, vid.duration - vid.currentTime))}`;
+        });
+
+        vid.addEventListener("timeupdate", () => {
+          const pct = vid.duration ? (vid.currentTime / vid.duration) * 100 : 0;
+          seekBar.value = pct;
+          timeDisplay.textContent = `${formatTime(vid.currentTime)} / -${formatTime(Math.max(0, vid.duration - vid.currentTime))}`;
+          saveEpisodeProgress(animeItem.id, currentEp.id, vid.currentTime, vid.duration);
+        });
+
+        vid.addEventListener("play", () => { playPauseBtn.textContent = "❚❚"; });
+        vid.addEventListener("pause", () => { playPauseBtn.textContent = "▶"; });
+        vid.addEventListener("click", () => { vid.paused ? vid.play() : vid.pause(); });
+
+        playPauseBtn.onclick = () => { vid.paused ? vid.play() : vid.pause(); };
+        document.getElementById("p1RewindBtn").onclick = () => { vid.currentTime = Math.max(0, vid.currentTime - 10); };
+        document.getElementById("p1ForwardBtn").onclick = () => { vid.currentTime = Math.min(vid.duration || 0, vid.currentTime + 10); };
+        muteBtn.onclick = () => {
+          vid.muted = !vid.muted;
+          muteBtn.textContent = vid.muted ? "🔇" : "🔊";
+        };
+        seekBar.oninput = () => {
+          if (vid.duration) vid.currentTime = (Number(seekBar.value) / 100) * vid.duration;
+        };
+        speedBtn.onclick = () => {
+          rateIdx = (rateIdx + 1) % rates.length;
+          vid.playbackRate = rates[rateIdx];
+          speedBtn.textContent = `${rates[rateIdx]}x`;
+        };
+        document.getElementById("p1FullscreenBtn").onclick = () => {
+          const container = document.getElementById("p1PlayerContainer");
+          const currentFs = document.fullscreenElement || document.webkitFullscreenElement;
+          if (currentFs) {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } else if (container) {
+            if (container.requestFullscreen) container.requestFullscreen();
+            else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
+          }
+        };
+
+        if (nextEp) {
+          vid.onended = () => {
+            renderPic1VideoPlayer(animeItem, episodes, nextEp, bodyEl);
+          };
+        }
+      }
+    }
+
+    // ========== PIC 2: ANIME DETAIL + SEASON + EPISODES ==========
+    function renderPic2AnimeTemplate(animeItem, episodes, bodyEl, selectedSeason = null) {
+      document.getElementById("modalTopBar").style.display = "none";
+
+      const bannerSrc = animeItem.bannerUrl || animeItem.posterUrl || "";
+      const seasons = Array.from(new Set(episodes.map(e => Number(e.seasonNumber || 1)))).sort((a, b) => a - b);
+      const seasonList = seasons.length ? seasons : [1];
+      const activeSeason = selectedSeason && seasonList.includes(Number(selectedSeason)) ? Number(selectedSeason) : seasonList[0];
+      const seasonEps = episodes.filter(e => Number(e.seasonNumber || 1) === activeSeason);
+
+      const isSaved = watchlist.some(w => w.animeId === animeItem.id);
+      const recentInfo = recentEpisodes[animeItem.id];
+      const resumeEp = recentInfo ? episodes.find(e => e.id === recentInfo.epId) : null;
+      const primaryEp = resumeEp || seasonEps[0] || episodes[0] || null;
+      const rSum = getAverageRatingSummary("anime", animeItem.id);
+
+      bodyEl.innerHTML = `
+        <div class="p2-hero" style="${bannerSrc ? `background-image:url('${esc(bannerSrc)}');` : ""}">
+          <div class="p2-hero-gradient"></div>
+          <button type="button" class="close-btn" id="p2CloseModalBtn" style="position:absolute; top:16px; right:16px; z-index:4;">✕</button>
+          <div class="p2-hero-content">
+            <div class="p2-kicker">You're watching ${esc(animeItem.format || "Anime")}</div>
+            <h2 class="p2-title">${esc(animeItem.englishTitle)}</h2>
+            <p class="p2-synopsis">${esc(animeItem.synopsis || "")}</p>
+            <div class="p2-stars">
+              <span>${rSum.starsText}</span>
+              <span style="color:var(--muted); font-size:0.78rem;">${rSum.avg ? `${rSum.avg}/5 (${rSum.count} reviews) • ` : ""}${episodes.length} Episodes • ${esc(animeItem.status || "Ongoing")}</span>
+            </div>
+            <div class="p2-hero-btns">
+              ${primaryEp ? `<button type="button" class="btn" id="p2ContinueBtn">${resumeEp ? `Continue Watching E${resumeEp.episodeNumber} ▶` : `Watch Episode ${primaryEp.episodeNumber} ▶`}</button>` : ""}
+              <button type="button" class="btn btn-outline" id="p2FollowBtn">${isSaved ? "✓ Following Anime" : "+ Follow Anime"}</button>
+              ${animeItem.streamingUrl ? `<a href="${esc(animeItem.streamingUrl)}" target="_blank" rel="noopener" class="btn btn-outline">Official Link ↗</a>` : ""}
+            </div>
+          </div>
+        </div>
+
+        <div class="p2-season-tabs">
+          ${seasonList.map(s => `
+            <button type="button" class="p2-season-tab ${s === activeSeason ? "active" : ""}" data-season="${s}">Season ${s}</button>
+          `).join("")}
+        </div>
+
+        <div class="p2-meta-bar">
+          <div>
+            ${animeItem.japaneseTitle ? `<span>${esc(animeItem.japaneseTitle)}</span> &nbsp;|&nbsp; ` : ""}
+            ${animeItem.studio ? `<span>${esc(animeItem.studio)}</span> &nbsp;|&nbsp; ` : ""}
+            <span>${seasonEps.length} Episodes in Season ${activeSeason}</span>
+            ${animeItem.genres ? ` &nbsp;|&nbsp; <span>${esc(animeItem.genres)}</span>` : ""}
+          </div>
+          <div>Subtitles: 🇺🇸 🇯🇵</div>
+        </div>
+
+        <div class="p2-ep-row">
+          ${seasonEps.length ? seasonEps.map((ep, idx) => {
+            const epThumb = ep.thumbnailUrl || animeItem.bannerUrl || animeItem.posterUrl || "";
+            const watchedPct = (recentInfo && recentInfo.epId === ep.id && recentInfo.duration > 0)
+              ? Math.min(100, Math.round((recentInfo.currentTime / recentInfo.duration) * 100))
+              : 0;
+            return `
+              <div class="p2-ep-card" data-ep-idx="${idx}">
+                ${epThumb ? `<img class="p2-ep-bg" src="${esc(epThumb)}" alt="">` : ""}
+                <div class="p2-ep-shade"></div>
+                <div class="p2-ep-play-circle">▶</div>
+                <div class="p2-ep-bottom">
+                  <div class="p2-ep-title">Episode ${ep.episodeNumber}: ${esc(ep.title)}</div>
+                  <div class="p2-ep-desc">${esc(ep.description || ep.audioLabel || "Click to play episode")}</div>
+                </div>
+                <div class="p2-ep-progress" style="width:${watchedPct}%;"></div>
+              </div>
+            `;
+          }).join("") : `<div class="empty-state" style="grid-column:1/-1;">No episodes published for Season ${activeSeason} yet.</div>`}
+        </div>
+
+        <div id="animeReviewsMount"></div>
+      `;
+
+      activeReviewRefresh = mountReviewsSection(
+        document.getElementById("animeReviewsMount"),
+        "anime",
+        animeItem.id,
+        "anime"
+      );
+
+      document.getElementById("p2CloseModalBtn").onclick = closeDetailModal;
+
+      if (primaryEp) {
+        document.getElementById("p2ContinueBtn").onclick = () => {
+          renderPic1VideoPlayer(animeItem, episodes, primaryEp, bodyEl);
+        };
+      }
+
+      document.getElementById("p2FollowBtn").onclick = () => {
+        if (!offlineUser) {
+          clearWatchTimer();
+          document.getElementById("detailModal").classList.remove("open");
+          return openAccountModal(false);
+        }
+        const currentlySaved = watchlist.some(w => w.animeId === animeItem.id);
+        if (currentlySaved) {
+          removeAnimeFromWatchlist(animeItem.id);
+          document.getElementById("p2FollowBtn").textContent = "+ Follow Anime";
+        } else {
+          addAnimeToWatchlist(animeItem, { autoSaved: false });
+          document.getElementById("p2FollowBtn").textContent = "✓ Following Anime";
+        }
+      };
+
+      bodyEl.querySelectorAll(".p2-season-tab").forEach(tabBtn => {
+        tabBtn.onclick = () => {
+          renderPic2AnimeTemplate(animeItem, episodes, bodyEl, Number(tabBtn.dataset.season));
+        };
+      });
+
+      bodyEl.querySelectorAll(".p2-ep-card[data-ep-idx]").forEach(card => {
+        card.onclick = () => {
+          const epObj = seasonEps[Number(card.dataset.epIdx)];
+          if (epObj) renderPic1VideoPlayer(animeItem, episodes, epObj, bodyEl);
+        };
+      });
+    }
+
+    async function openItemModal(kind, item, { skipTimerReset = false } = {}) {
+      if (!skipTimerReset) clearWatchTimer();
+
+      const bodyEl = document.getElementById("mBody");
+      document.getElementById("modalTopBar").style.display = "flex";
+      document.getElementById("mType").textContent = kind.toUpperCase();
+      document.getElementById("mTitle").textContent = item.englishTitle || item.title;
+      document.getElementById("mSub").textContent = [item.japaneseTitle, item.studio || item.author, item.genres].filter(Boolean).join(" • ");
+      bodyEl.innerHTML = "";
+
+      if (kind === "anime") {
+        if (offlineUser && !watchlist.some(w => w.animeId === item.id) && !skipTimerReset) {
+          watchTimerId = setTimeout(() => {
+            const modalOpen = document.getElementById("detailModal").classList.contains("open");
+            if (!modalOpen || !offlineUser) return;
+            addAnimeToWatchlist(item, { autoSaved: true });
+          }, AUTO_SAVE_DELAY_MS);
+        }
+
+        const epSnap = await getDocs(query(collection(db, "episodes"), where("animeId", "==", item.id), where("publicationStatus", "==", "published")));
+        const eps = epSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => {
+          const sDiff = (Number(a.seasonNumber) || 1) - (Number(b.seasonNumber) || 1);
+          return sDiff !== 0 ? sDiff : (Number(a.episodeNumber) || 0) - (Number(b.episodeNumber) || 0);
+        });
+
+        renderPic2AnimeTemplate(item, eps, bodyEl);
+      } else if (kind === "manga") {
+        const chSnap = await getDocs(query(collection(db, "chapters"), where("mangaId", "==", item.id), where("publicationStatus", "==", "published")));
+        const chs = chSnap.docs.map(d => d.data()).sort((a, b) => (a.chapterNumber || 0) - (b.chapterNumber || 0));
+        bodyEl.innerHTML = `
+          <p style="color:#d6d0e3; font-size:0.92rem; margin-bottom:14px;">${esc(item.synopsis || "")}</p>
+          <h4>Chapters (${chs.length})</h4>
+          ${chs.length ? chs.map((c, idx) => `
+            <div class="ep-item">
+              <div><strong>Ch. ${c.chapterNumber}:</strong> ${esc(c.title)}</div>
+              <button class="btn btn-outline" id="readChBtn-${idx}">Read (${(c.pages || []).length} pages)</button>
+            </div>
+          `).join("") : `<p class="card-meta" style="margin-top:6px;">No chapters published yet.</p>`}
+          <div id="mangaReviewsMount"></div>
+        `;
+        activeReviewRefresh = mountReviewsSection(
+          document.getElementById("mangaReviewsMount"),
+          "manga",
+          item.id,
+          "manga"
+        );
+        chs.forEach((c, idx) => {
+          const btn = document.getElementById(`readChBtn-${idx}`);
+          if (btn) {
+            btn.onclick = () => {
+              bodyEl.innerHTML = `
+                <h4 style="margin-bottom:8px;">Ch. ${c.chapterNumber}: ${esc(c.title)}</h4>
+                ${(c.pages || []).map(src => `<img class="reader-page" src="${esc(src)}" alt="Page">`).join("") || `<p class="card-meta">No pages uploaded for this chapter.</p>`}
+              `;
+            };
+          }
+        });
+      } else if (kind === "movies") {
+        const hasVideoFile = item.playbackUrl && (item.playbackUrl.includes("cloudinary.com") || item.playbackUrl.toLowerCase().includes(".mp4"));
+        const movieTitle = item.title || item.englishTitle || "Movie";
+        bodyEl.innerHTML = `
+          ${hasVideoFile ? `
+            <div class="p1-player-wrap" id="p1MoviePlayerContainer" style="margin-bottom:14px;">
+              ${renderPlayerTopBarHtml("NEKOROLL MOVIE", movieTitle)}
+              <div class="p1-video-stage">
+                <video id="nekorollVideoEl" class="p1-video" src="${esc(item.playbackUrl)}" poster="${esc(item.posterUrl || '')}" controls playsinline></video>
+                ${renderBufferLoaderHtml("Preparing movie...")}
+              </div>
+            </div>
+          ` : ""}
+          <p style="color:#d6d0e3; font-size:0.92rem; margin-bottom:14px;">${esc(item.synopsis || item.content || item.description || "")}</p>
+          ${!hasVideoFile && item.playbackUrl ? `<a href="${esc(item.playbackUrl)}" target="_blank" rel="noopener" class="btn">Watch Authorized Stream ↗</a>` : ""}
+          <div id="movieReviewsMount"></div>
+        `;
+        const movieVid = document.getElementById("nekorollVideoEl");
+        setupPlayerHoverHud(document.getElementById("p1MoviePlayerContainer"), movieVid);
+        attachVideoBufferingListeners(movieVid);
+        activeReviewRefresh = mountReviewsSection(
+          document.getElementById("movieReviewsMount"),
+          "movie",
+          item.id,
+          "movie"
+        );
+      } else {
+        bodyEl.innerHTML = `
+          <p style="color:#d6d0e3; font-size:0.92rem; margin-bottom:14px;">${esc(item.synopsis || item.content || item.description || "")}</p>
+        `;
+      }
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetailModal() {
+      clearWatchTimer();
+      if (hudHideTimerId) {
+        clearTimeout(hudHideTimerId);
+        hudHideTimerId = null;
+      }
+      activeReviewRefresh = null;
+      const vid = document.getElementById("nekorollVideoEl");
+      if (vid) vid.pause();
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    document.getElementById("closeDetailBtn").onclick = closeDetailModal;
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeDetailModal();
+    });
+
+    document.querySelectorAll(".nav-links button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["anime", "manga", "movies", "news", "account"].forEach(s => {
+          const el = document.getElementById("sec-" + s);
+          if (tab === "all") el.style.display = s === "account" ? "none" : "block";
+          else el.style.display = s === tab ? "block" : "none";
+        });
+      };
+    });
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      renderAll();
+    };
+
+    loadLocal();
+    renderAccountUI();
+  </script>
+</body>
+</html>
